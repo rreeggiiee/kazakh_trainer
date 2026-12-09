@@ -1,24 +1,26 @@
 Тренажёр казахского языка (kazakh_trainer)
 
 Файлы
-  app.py        Flask: API /api/words (JSON)
+  app.py        Flask: вход через API и API /api/words (JSON)
+  api_test.py   автотест API
   console.py    консольная программа
-  config.py     настройки из .env
-  db.py         run_sql
-  auth.py       регистрация, вход, хеш пароля
-  words.py      словарь, поиск, сортировка, CRUD слов
-  training.py   тест, повторение, окончания
-  db_check.py   проверка базы
-  database/     схема базы и слова
+  config.py     настройки из .env (теперь нужен SECRET_KEY)
+  db.py, auth.py, words.py, training.py, db_check.py, database/
 
 API
+  POST   /api/login          вход (JSON: login, password)
+  POST   /api/logout         выход
   GET    /api/words          все слова
   GET    /api/words/<id>     одно слово
-  POST   /api/words          добавить слово
-  PUT    /api/words/<id>     изменить слово
-  DELETE /api/words/<id>     удалить слово
+  POST   /api/words          добавить слово (нужно войти)
+  PUT    /api/words/<id>     изменить слово (нужно войти)
+  DELETE /api/words/<id>     удалить слово (нужно войти)
+
+SECRET_KEY можно получить командой:
+  python -c "import secrets; print(secrets.token_hex(32))"
 
 Первый запуск
   1. pip install -r requirements.txt
   2. Скопировать .env.example в .env и вписать свои данные.
-  3. python app.py — сервер на http://127.0.0.1:5000/api/words
+  3. python api_test.py
+  4. python app.py

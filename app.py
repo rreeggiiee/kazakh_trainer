@@ -1,10 +1,17 @@
 import psycopg2
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, session
 
+from auth import login_user
+from config import SECRET_KEY
 from words import add_word, all_words, check_word, delete_word, get_word, update_word
 
 app = Flask(__name__)
+app.secret_key = SECRET_KEY
 app.json.ensure_ascii = False
+
+
+def current_user():
+    return session.get("user")
 
 
 def read_word_json():
@@ -12,6 +19,22 @@ def read_word_json():
     word_kz = str(data.get("word_kz", "")).strip()
     word_ru = str(data.get("word_ru", "")).strip()
     return word_kz, word_ru, data.get("category_id")
+
+
+@app.post("/api/login")
+def api_login():
+    data = request.get_json(silent=True) or {}
+    user = login_user(str(data.get("login", "")), str(data.get("password", "")))
+    if not user:
+        return jsonify({"error": "Неверный логин или пароль"}), 401
+    session["user"] = user
+    return jsonify(user)
+
+
+@app.post("/api/logout")
+def api_logout():
+    session.pop("user", None)
+    return jsonify({"ok": True})
 
 
 @app.get("/api/words")
@@ -29,6 +52,8 @@ def api_word(word_id):
 
 @app.post("/api/words")
 def api_add_word():
+    if not current_user():
+        return jsonify({"error": "Нужно войти"}), 401
     word_kz, word_ru, category_id = read_word_json()
     error = check_word(word_kz, word_ru, category_id)
     if error:
@@ -42,6 +67,8 @@ def api_add_word():
 
 @app.put("/api/words/<int:word_id>")
 def api_update_word(word_id):
+    if not current_user():
+        return jsonify({"error": "Нужно войти"}), 401
     word_kz, word_ru, category_id = read_word_json()
     error = check_word(word_kz, word_ru, category_id)
     if error:
@@ -57,6 +84,8 @@ def api_update_word(word_id):
 
 @app.delete("/api/words/<int:word_id>")
 def api_delete_word(word_id):
+    if not current_user():
+        return jsonify({"error": "Нужно войти"}), 401
     if not delete_word(word_id):
         return jsonify({"error": "Слово не найдено"}), 404
     return jsonify({"deleted": word_id})
@@ -64,4 +93,3 @@ def api_delete_word(word_id):
 
 if __name__ == "__main__":
     app.run()
-
