@@ -1,23 +1,23 @@
-import hashlib
-import hmac
 import re
-import secrets
 
 import psycopg2
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
 
 from db import run_sql
 
+ph = PasswordHasher()
 
-def hash_password(password, salt=None):
-    if salt is None:
-        salt = secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 100_000)
-    return salt + "$" + digest.hex()
+
+def hash_password(password):
+    return ph.hash(password)
 
 
 def check_password(password, saved):
-    salt = saved.split("$")[0]
-    return hmac.compare_digest(hash_password(password, salt), saved)
+    try:
+        return ph.verify(saved, password)
+    except (VerificationError, InvalidHashError):
+        return False
 
 
 def check_data(login, password, name):

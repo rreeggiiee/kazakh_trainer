@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}
+{% set current = request.args.get("topic", "") %}
+<div class="page-head">
+  <h1 class="title">Словарь</h1>
+</div>
+<div class="with-side">
+  <aside class="side">
+    <p class="side-label">Темы</p>
+    <a href="{{ url_for('dictionary') }}" class="side-item {{ 'active' if not current and not text }}"><span>Все слова</span></a>
+    {% for topic in topics %}
+    <a href="{{ url_for('dictionary', topic=topic.id) }}" class="side-item {{ 'active' if current == topic.id|string }}"><span>{{ topic.name_kz }}</span><small>{{ topic.name_ru }}</small></a>
+    {% endfor %}
+  </aside>
+  <div class="side-main">
+    <form class="search" method="get" action="{{ url_for('dictionary') }}">
+      <label class="search-field">{{ icon("search") }}<input name="q" value="{{ text }}" placeholder="Поиск" aria-label="Поиск"></label>
+      <button class="primary">Найти</button>
+    </form>
+    {% if words %}
+    <div class="card table-card">
+      <table>
+        <thead><tr><th>Қазақша</th><th>По-русски</th></tr></thead>
+        <tbody>
+          {% for word in words %}
+          <tr><td class="kz">{{ word.word_kz }}</td><td>{{ word.word_ru }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card empty">
+      <p><b>Ничего не найдено</b></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

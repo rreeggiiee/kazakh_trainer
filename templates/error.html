@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}
+<div class="card error-card">
+  <div class="error-icon">{{ icon("alert") }}</div>
+  <h1 class="title">Ошибка</h1>
+  <p>{{ message }}</p>
+  <a class="button secondary" href="{{ url_for('index') }}">На главную</a>
+</div>
+{% endblock %}

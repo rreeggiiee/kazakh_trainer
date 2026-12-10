@@ -1,0 +1,28 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "check" %}<path d="M20 6 9 17l-5-5"/>
+{%- elif name == "x" %}<path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+{%- elif name == "chevron" %}<path d="m9 18 6-6-6-6"/>
+{%- elif name == "search" %}<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+{%- elif name == "alert" %}<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+{%- elif name == "info" %}<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+{%- elif name == "tests" %}<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>
+{%- elif name == "review" %}<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+{%- elif name == "endings" %}<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/><path d="m15 5 3 3"/>
+{%- elif name == "book" %}<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+{%- elif name == "logout" %}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>
+{%- endif %}
+</svg>
+{%- endmacro %}
+
+{% macro words_count(n) -%}
+{{ n }} {% if n % 10 == 1 and n % 100 != 11 %}слово{% elif n % 10 in [2, 3, 4] and n % 100 not in [12, 13, 14] %}слова{% else %}слов{% endif %}
+{%- endmacro %}
+
+{% macro with_ending(word, stem) -%}
+{%- if stem and word.startswith(stem) and word|length > stem|length -%}
+{{ stem }}<span class="ending">{{ word[stem|length:] }}</span>
+{%- else -%}
+{{ word }}
+{%- endif -%}
+{%- endmacro %}

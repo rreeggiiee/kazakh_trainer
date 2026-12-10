@@ -1,0 +1,39 @@
+{% from "icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "Қазақ тілі — тренажёр" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set page = request.endpoint or "" %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="{{ url_for('index') }}"><span class="logo-mark">Қ</span>Қазақ тілі</a>
+      {% if session.user %}
+      <nav>
+        <a href="{{ url_for('cabinet') }}" class="{{ 'active' if page == 'cabinet' }}">Кабинет</a>
+        <a href="{{ url_for('dictionary') }}" class="{{ 'active' if page == 'dictionary' }}">Словарь</a>
+      </nav>
+      <form class="logout" method="post" action="{{ url_for('logout') }}">
+        <span class="who">{{ session.user.name }}</span>
+        <button class="quiet">{{ icon("logout") }}Выйти</button>
+      </form>
+      {% elif page == "index" %}
+      <a class="signin" href="#login">Войти</a>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ icon("info") }}<span>{{ message }}</span></p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

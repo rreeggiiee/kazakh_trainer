@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}
+{% set percent = (stats.learned * 100 // stats.total_words) if stats.total_words else 0 %}
+<div class="page-head">
+  <h1 class="title">Кабинет</h1>
+</div>
+
+<section class="summary">
+  <div>
+    <p class="stat-label">Выучено слов</p>
+    <p class="figure figure-big">{{ stats.learned }}</p>
+    <div class="progress" aria-hidden="true"><div style="width: {{ percent }}%"></div></div>
+  </div>
+  <div class="summary-side">
+    <p class="stat-label">Пройдено тестов</p>
+    <p class="figure">{{ stats.tests }}</p>
+  </div>
+</section>
+
+<nav class="tiles" aria-label="Занятия">
+  <a class="tile" href="{{ url_for('dictionary') }}"><span class="tile-top"><span class="tile-icon">{{ icon("book") }}</span>{{ icon("chevron") }}</span><b>Словарь</b></a>
+</nav>
+{% endblock %}

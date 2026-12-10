@@ -1,9 +1,13 @@
 import psycopg2
-from flask import Flask, jsonify, request, session
+from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 
-from auth import login_user
+from auth import login_user, register
 from config import SECRET_KEY
-from words import add_word, all_words, check_word, delete_word, get_word, update_word
+from training import get_stats
+from words import (
+    add_word, all_words, check_word, delete_word, get_topics, get_word,
+    search_words, topic_words, update_word,
+)
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -12,6 +16,71 @@ app.json.ensure_ascii = False
 
 def current_user():
     return session.get("user")
+
+
+@app.errorhandler(psycopg2.OperationalError)
+def database_error(error):
+    return render_template(
+        "error.html",
+        message="Нет связи с базой данных. Проверьте, что PostgreSQL запущен и пароль в .env верный.",
+    ), 500
+
+
+@app.get("/")
+def index():
+    if current_user():
+        return redirect(url_for("cabinet"))
+    return render_template("index.html")
+
+
+@app.post("/register")
+def register_page():
+    password = request.form.get("password", "")
+    if password != request.form.get("password2", ""):
+        flash("Пароли не совпадают")
+        return redirect(url_for("index"))
+    error = register(request.form.get("login", ""), password, request.form.get("name", ""))
+    flash(error or "Регистрация прошла успешно! Теперь войдите.")
+    return redirect(url_for("index"))
+
+
+@app.post("/login")
+def login_page():
+    user = login_user(request.form.get("login", ""), request.form.get("password", ""))
+    if not user:
+        flash("Неверный логин или пароль")
+        return redirect(url_for("index"))
+    session["user"] = user
+    return redirect(url_for("cabinet"))
+
+
+@app.post("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("index"))
+
+
+@app.get("/cabinet")
+def cabinet():
+    user = current_user()
+    if not user:
+        return redirect(url_for("index"))
+    return render_template("cabinet.html", user=user, stats=get_stats(user["id"]))
+
+
+@app.get("/dictionary")
+def dictionary():
+    if not current_user():
+        return redirect(url_for("index"))
+    text = request.args.get("q", "").strip()
+    topic = request.args.get("topic", "")
+    if text:
+        words = search_words(text)
+    elif topic.isdigit():
+        words = topic_words(int(topic))
+    else:
+        words = all_words()
+    return render_template("dictionary.html", words=words, topics=get_topics(), text=text)
 
 
 def read_word_json():
