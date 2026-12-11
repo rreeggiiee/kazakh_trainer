@@ -2,8 +2,8 @@ import random
 from datetime import date
 from functools import reduce
 
-from db import run_sql
-from words import get_word, to_dict
+from core.db import run_sql
+from core.words import get_word, to_dict
 
 INTERVALS = {1: 0, 2: 1, 3: 3, 4: 7, 5: 14}
 

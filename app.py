@@ -1,13 +1,13 @@
 import psycopg2
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 
-from auth import login_user, register
-from config import SECRET_KEY
-from training import (
+from core.auth import login_user, register
+from core.config import SECRET_KEY
+from core.training import (
     check_answer, check_ending, count_correct, due_words, endings_words,
     get_stats, plural, read_answers, save_test_result, test_words,
 )
-from words import (
+from core.words import (
     add_word, all_words, check_word, delete_word, get_topics, get_word,
     search_words, topic_words, update_word,
 )

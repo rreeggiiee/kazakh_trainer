@@ -1,11 +1,11 @@
 from getpass import getpass
 
-from auth import login_user, register
-from training import (
+from core.auth import login_user, register
+from core.training import (
     check_answer, check_ending, count_correct, due_words, endings_words,
     get_stats, save_test_result, test_words,
 )
-from words import all_words, get_topics, search_words, topic_words
+from core.words import all_words, get_topics, search_words, topic_words
 
 
 def cabinet(user):

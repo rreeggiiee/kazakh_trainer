@@ -1,7 +1,7 @@
 import psycopg2
 
-from config import DB
-from db import run_sql
+from core.config import DB
+from core.db import run_sql
 
 COUNTS = {
     "users": "SELECT COUNT(*) FROM users",

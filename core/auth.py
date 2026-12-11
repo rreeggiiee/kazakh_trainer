@@ -4,7 +4,7 @@ import psycopg2
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
-from db import run_sql
+from core.db import run_sql
 
 ph = PasswordHasher()
 

@@ -1,5 +1,5 @@
 from app import app
-from auth import register
+from core.auth import register
 
 register("api_tester", "test123", "Тест")
 client = app.test_client()

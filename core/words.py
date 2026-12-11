@@ -1,4 +1,4 @@
-from db import run_sql
+from core.db import run_sql
 
 KAZ_ALPHABET = "аәбвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюя"
 
