@@ -18,6 +18,9 @@
       {% if session.user %}
       <nav>
         <a href="{{ url_for('cabinet') }}" class="{{ 'active' if page == 'cabinet' }}">Кабинет</a>
+        <a href="{{ url_for('test') }}" class="{{ 'active' if page.startswith('test') }}">Тест</a>
+        <a href="{{ url_for('review') }}" class="{{ 'active' if page.startswith('review') }}">Повторение</a>
+        <a href="{{ url_for('endings') }}" class="{{ 'active' if page.startswith('endings') }}">Окончания</a>
         <a href="{{ url_for('dictionary') }}" class="{{ 'active' if page == 'dictionary' }}">Словарь</a>
       </nav>
       <form class="logout" method="post" action="{{ url_for('logout') }}">

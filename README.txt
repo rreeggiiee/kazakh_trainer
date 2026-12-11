@@ -2,7 +2,7 @@
 
 Файлы
   app.py        Flask: страницы и API
-  templates/    base, index (вход и регистрация), cabinet, dictionary, error
+  templates/    base, index (вход и регистрация), cabinet, dictionary, quiz, result, error
   static/       style.css
   api_test.py   автотест API
   console.py, config.py, db.py, auth.py, words.py, training.py, db_check.py, database/

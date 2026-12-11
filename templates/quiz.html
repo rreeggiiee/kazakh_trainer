@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1 class="title">{{ title }}</h1>
+  <p class="meta">{{ task }}</p>
+</div>
+<div class="{{ 'with-note' if request.endpoint == 'endings' else 'solo' }}">
+  <form class="card quiz" method="post" action="{{ action }}">
+    {% for question in questions %}
+    <input type="hidden" name="word_id" value="{{ question.id }}">
+    <label class="question">
+      <span class="num">{{ loop.index }}</span>
+      <span class="q-text">{{ question.text }}</span>
+      <input name="answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ {{ loop.index }}">
+    </label>
+    {% endfor %}
+    <div class="quiz-foot"><button class="primary">Проверить</button></div>
+  </form>
+  {% if request.endpoint == "endings" %}
+  <aside class="card note">
+    <h2>Правило</h2>
+    <table class="rule">
+      <thead><tr><th>Последняя буква</th><th>а о ұ ы у я</th><th>ә ө ү і е э</th></tr></thead>
+      <tbody>
+        <tr><td>гласная, р, й, у</td><td>-лар</td><td>-лер</td></tr>
+        <tr><td>л, м, н, ң, ж, з</td><td>-дар</td><td>-дер</td></tr>
+        <tr><td>глухая, б, в, г, ғ, д</td><td>-тар</td><td>-тер</td></tr>
+      </tbody>
+    </table>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

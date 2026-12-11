@@ -2,8 +2,9 @@
 {% from "icons.html" import icon %}
 {% block content %}
 {% set percent = (stats.learned * 100 // stats.total_words) if stats.total_words else 0 %}
-<div class="page-head">
+<div class="page-head head-row">
   <h1 class="title">Кабинет</h1>
+  <a class="button primary" href="{{ url_for('test') }}">Пройти тест</a>
 </div>
 
 <section class="summary">
@@ -19,6 +20,9 @@
 </section>
 
 <nav class="tiles" aria-label="Занятия">
+  <a class="tile" href="{{ url_for('test') }}"><span class="tile-top"><span class="tile-icon">{{ icon("tests") }}</span>{{ icon("chevron") }}</span><b>Тест по словам</b></a>
+  <a class="tile" href="{{ url_for('review') }}"><span class="tile-top"><span class="tile-icon">{{ icon("review") }}</span>{{ icon("chevron") }}</span><b>Повторение</b></a>
+  <a class="tile" href="{{ url_for('endings') }}"><span class="tile-top"><span class="tile-icon">{{ icon("endings") }}</span>{{ icon("chevron") }}</span><b>Окончания</b></a>
   <a class="tile" href="{{ url_for('dictionary') }}"><span class="tile-top"><span class="tile-icon">{{ icon("book") }}</span>{{ icon("chevron") }}</span><b>Словарь</b></a>
 </nav>
 {% endblock %}

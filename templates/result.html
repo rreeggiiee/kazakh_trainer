@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, with_ending %}
+{% block content %}
+{% set total = results|length %}
+{% set again = url_for(request.endpoint.replace('_check', '')) if request.endpoint and request.endpoint.endswith('_check') else url_for('cabinet') %}
+<div class="page-head">
+  <h1 class="title">{{ title }}</h1>
+</div>
+<section class="card score">
+  <p class="figure">{{ correct }} <span>из {{ total }}</span></p>
+  <div class="strip" aria-hidden="true">
+    {% for r in results %}<i class="{{ 'ok' if r.right else 'miss' }}"></i>{% endfor %}
+  </div>
+</section>
+<div class="card table-card">
+  <table class="results">
+    <thead><tr><th class="mark"></th><th>Задание</th><th>Ваш ответ</th><th>Правильно</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr class="{{ 'right' if r.right else 'wrong' }}">
+        <td class="mark">{{ icon("check") if r.right else icon("x") }}</td>
+        <td>{{ r.question }}</td>
+        <td class="answer">{{ r.answer or "—" }}</td>
+        <td class="kz">{{ with_ending(r.right_answer, r.question) }}{% if r.note %}<small class="note">{{ r.note }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="actions">
+  <a class="button primary" href="{{ again }}">Ещё раз</a>
+  <a class="button secondary" href="{{ url_for('cabinet') }}">В кабинет</a>
+</div>
+{% endblock %}

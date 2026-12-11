@@ -3,7 +3,10 @@ from flask import Flask, flash, jsonify, redirect, render_template, request, ses
 
 from auth import login_user, register
 from config import SECRET_KEY
-from training import get_stats
+from training import (
+    check_answer, check_ending, count_correct, due_words, endings_words,
+    get_stats, plural, read_answers, save_test_result, test_words,
+)
 from words import (
     add_word, all_words, check_word, delete_word, get_topics, get_word,
     search_words, topic_words, update_word,
@@ -81,6 +84,86 @@ def dictionary():
     else:
         words = all_words()
     return render_template("dictionary.html", words=words, topics=get_topics(), text=text)
+
+
+@app.get("/test")
+def test():
+    if not current_user():
+        return redirect(url_for("index"))
+    questions = list(map(lambda w: {"id": w["id"], "text": w["word_ru"]}, test_words()))
+    return render_template(
+        "quiz.html", title="Тест по словам", task="Переведите на казахский",
+        questions=questions, action=url_for("test_check"),
+    )
+
+
+@app.post("/test")
+def test_check():
+    user = current_user()
+    if not user:
+        return redirect(url_for("index"))
+    pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
+    results = [check_answer(user["id"], word, answer) for word, answer in pairs]
+    save_test_result(user["id"], results)
+    return render_template(
+        "result.html", title="Результат теста", results=results, correct=count_correct(results),
+    )
+
+
+@app.get("/review")
+def review():
+    user = current_user()
+    if not user:
+        return redirect(url_for("index"))
+    words = due_words(user["id"])
+    if not words:
+        flash("На сегодня повторять нечего. Пройдите тест, чтобы добавить слова.")
+        return redirect(url_for("cabinet"))
+    questions = list(map(lambda w: {"id": w["id"], "text": w["word_ru"]}, words))
+    return render_template(
+        "quiz.html", title="Повторение на сегодня", task="Переведите на казахский",
+        questions=questions, action=url_for("review_check"),
+    )
+
+
+@app.post("/review")
+def review_check():
+    user = current_user()
+    if not user:
+        return redirect(url_for("index"))
+    pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
+    results = [check_answer(user["id"], word, answer) for word, answer in pairs]
+    return render_template(
+        "result.html", title="Результат повторения", results=results, correct=count_correct(results),
+    )
+
+
+@app.get("/endings")
+def endings():
+    if not current_user():
+        return redirect(url_for("index"))
+    questions = list(map(
+        lambda w: {"id": w["id"], "text": f"{w['word_kz']} ({w['word_ru']})"}, endings_words()
+    ))
+    return render_template(
+        "quiz.html", title="Тренажёр окончаний", task="Поставьте во множественное число",
+        questions=questions, action=url_for("endings_check"),
+    )
+
+
+@app.post("/endings")
+def endings_check():
+    if not current_user():
+        return redirect(url_for("index"))
+    pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
+    results = [
+        check_ending(word, answer)
+        for word, answer in pairs
+        if plural(word["word_kz"]) is not None
+    ]
+    return render_template(
+        "result.html", title="Результат тренажёра", results=results, correct=count_correct(results),
+    )
 
 
 def read_word_json():
