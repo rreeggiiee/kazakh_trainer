@@ -6,7 +6,7 @@
   tools/          console.py (консольная версия), db_check.py (проверка базы)
   tests/          api_test.py (автотест API)
   database/       SQL-скрипт создания базы
-  templates/      HTML-шаблоны страниц
+  templates/      HTML-шаблоны страниц (вход, кабинет, словарь, тест, результат, история, ошибка)
   static/         style.css
   requirements.txt, .env.example, README.txt
 

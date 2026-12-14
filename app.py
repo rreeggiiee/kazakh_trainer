@@ -5,7 +5,7 @@ from core.auth import login_user, register
 from core.config import SECRET_KEY
 from core.training import (
     check_answer, check_ending, count_correct, due_words, endings_words,
-    get_stats, plural, read_answers, save_test_result, test_words,
+    get_stats, plural, read_answers, save_test_result, test_history, test_words,
 )
 from core.words import (
     add_word, all_words, check_word, delete_word, get_topics, get_word,
@@ -17,16 +17,54 @@ app.secret_key = SECRET_KEY
 app.json.ensure_ascii = False
 
 
+OPEN_PAGES = {"index", "register_page", "login_page", "static", "api_login", "api_words", "api_word"}
+
+
 def current_user():
     return session.get("user")
 
 
+@app.before_request
+def check_login():
+    if request.endpoint is None or request.endpoint in OPEN_PAGES or current_user():
+        return None
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Нужно войти"}), 401
+    return redirect(url_for("index"))
+
+
+def error_page(heading, message, code):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": heading}), code
+    return render_template("error.html", heading=heading, message=message), code
+
+
 @app.errorhandler(psycopg2.OperationalError)
 def database_error(error):
-    return render_template(
-        "error.html",
-        message="Нет связи с базой данных. Проверьте, что PostgreSQL запущен и пароль в .env верный.",
-    ), 500
+    return error_page(
+        "Сайт временно недоступен",
+        "Не получилось загрузить данные. Обновите страницу через пару минут.",
+        500,
+    )
+
+
+@app.errorhandler(404)
+@app.errorhandler(405)
+def not_found(error):
+    return error_page(
+        "Страница не найдена",
+        "Возможно, ссылка устарела или в адресе опечатка.",
+        error.code,
+    )
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return error_page(
+        "Что-то пошло не так",
+        "Попробуйте ещё раз чуть позже.",
+        500,
+    )
 
 
 @app.get("/")
@@ -43,7 +81,7 @@ def register_page():
         flash("Пароли не совпадают")
         return redirect(url_for("index"))
     error = register(request.form.get("login", ""), password, request.form.get("name", ""))
-    flash(error or "Регистрация прошла успешно! Теперь войдите.")
+    flash(error or "Аккаунт создан, теперь войдите")
     return redirect(url_for("index"))
 
 
@@ -66,15 +104,16 @@ def logout():
 @app.get("/cabinet")
 def cabinet():
     user = current_user()
-    if not user:
-        return redirect(url_for("index"))
     return render_template("cabinet.html", user=user, stats=get_stats(user["id"]))
+
+
+@app.get("/history")
+def history():
+    return render_template("history.html", tests=test_history(current_user()["id"]))
 
 
 @app.get("/dictionary")
 def dictionary():
-    if not current_user():
-        return redirect(url_for("index"))
     text = request.args.get("q", "").strip()
     topic = request.args.get("topic", "")
     if text:
@@ -88,8 +127,6 @@ def dictionary():
 
 @app.get("/test")
 def test():
-    if not current_user():
-        return redirect(url_for("index"))
     questions = list(map(lambda w: {"id": w["id"], "text": w["word_ru"]}, test_words()))
     return render_template(
         "quiz.html", title="Тест по словам", task="Переведите на казахский",
@@ -100,8 +137,6 @@ def test():
 @app.post("/test")
 def test_check():
     user = current_user()
-    if not user:
-        return redirect(url_for("index"))
     pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
     results = [check_answer(user["id"], word, answer) for word, answer in pairs]
     save_test_result(user["id"], results)
@@ -113,11 +148,9 @@ def test_check():
 @app.get("/review")
 def review():
     user = current_user()
-    if not user:
-        return redirect(url_for("index"))
     words = due_words(user["id"])
     if not words:
-        flash("На сегодня повторять нечего. Пройдите тест, чтобы добавить слова.")
+        flash("На сегодня повторять нечего. Пройдите тест, чтобы добавить слова")
         return redirect(url_for("cabinet"))
     questions = list(map(lambda w: {"id": w["id"], "text": w["word_ru"]}, words))
     return render_template(
@@ -129,8 +162,6 @@ def review():
 @app.post("/review")
 def review_check():
     user = current_user()
-    if not user:
-        return redirect(url_for("index"))
     pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
     results = [check_answer(user["id"], word, answer) for word, answer in pairs]
     return render_template(
@@ -140,8 +171,6 @@ def review_check():
 
 @app.get("/endings")
 def endings():
-    if not current_user():
-        return redirect(url_for("index"))
     questions = list(map(
         lambda w: {"id": w["id"], "text": f"{w['word_kz']} ({w['word_ru']})"}, endings_words()
     ))
@@ -153,8 +182,6 @@ def endings():
 
 @app.post("/endings")
 def endings_check():
-    if not current_user():
-        return redirect(url_for("index"))
     pairs = read_answers(request.form.getlist("word_id"), request.form.getlist("answer"))
     results = [
         check_ending(word, answer)
@@ -204,8 +231,6 @@ def api_word(word_id):
 
 @app.post("/api/words")
 def api_add_word():
-    if not current_user():
-        return jsonify({"error": "Нужно войти"}), 401
     word_kz, word_ru, category_id = read_word_json()
     error = check_word(word_kz, word_ru, category_id)
     if error:
@@ -219,8 +244,6 @@ def api_add_word():
 
 @app.put("/api/words/<int:word_id>")
 def api_update_word(word_id):
-    if not current_user():
-        return jsonify({"error": "Нужно войти"}), 401
     word_kz, word_ru, category_id = read_word_json()
     error = check_word(word_kz, word_ru, category_id)
     if error:
@@ -236,8 +259,6 @@ def api_update_word(word_id):
 
 @app.delete("/api/words/<int:word_id>")
 def api_delete_word(word_id):
-    if not current_user():
-        return jsonify({"error": "Нужно войти"}), 401
     if not delete_word(word_id):
         return jsonify({"error": "Слово не найдено"}), 404
     return jsonify({"deleted": word_id})

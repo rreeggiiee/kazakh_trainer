@@ -332,6 +332,8 @@ input:focus-visible { outline: none; }
 .figure-big { font-size: 56px; line-height: 64px; }
 .progress { height: 8px; margin-top: 16px; border-radius: 4px; background: rgba(255, 255, 255, 0.7); overflow: hidden; }
 .progress div { height: 100%; border-radius: 4px; background: var(--accent); }
+.more { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 500; text-decoration: none; }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .tile {
@@ -434,7 +436,16 @@ tr.wrong td { background: var(--wrong-bg); }
 tr.wrong:hover td { background: var(--wrong-bg); }
 th.mark { width: 48px; }
 .note small, small.note { display: block; margin-top: 4px; color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 400; }
-.table-card + .actions { margin-top: 24px; }
+
+/* история */
+.history td { vertical-align: middle; }
+.history td b { font-weight: 500; }
+td.date { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.share { width: 40%; }
+.share-cell { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.bar { flex: 1; max-width: 240px; height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.table-card + .actions, .empty + .actions { margin-top: 24px; }
 
 /* ошибка */
 .error-card { max-width: 520px; margin: 40px auto; display: grid; justify-items: center; gap: 12px; text-align: center; color: var(--text-2); }

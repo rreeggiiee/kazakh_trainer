@@ -22,7 +22,7 @@ def check_password(password, saved):
 
 def check_data(login, password, name):
     if not re.fullmatch(r"[a-z0-9_]{3,30}", login):
-        return "Логин: от 3 до 30 символов, только латинские буквы, цифры и _"
+        return "Логин: от 3 до 30 символов, латинские буквы, цифры или знак _"
     if len(password) < 6:
         return "Пароль должен быть не короче 6 символов"
     if not name.strip():

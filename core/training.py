@@ -150,6 +150,19 @@ def read_answers(word_ids, answers):
     return pairs
 
 
+def test_history(user_id):
+    rows = run_sql(
+        """SELECT to_char(test_date, 'DD.MM.YYYY HH24:MI'), total, correct
+           FROM test_results WHERE user_id = %s ORDER BY test_date DESC""",
+        (user_id,),
+        "all",
+    )
+    return list(map(
+        lambda r: {"date": r[0], "total": r[1], "correct": r[2], "percent": r[2] * 100 // r[1]},
+        rows,
+    ))
+
+
 def get_stats(user_id):
     total_words = run_sql("SELECT COUNT(*) FROM words", fetch="one")[0]
     learned = run_sql(
