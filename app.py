@@ -29,22 +29,24 @@ def check_login():
     if request.endpoint is None or request.endpoint in OPEN_PAGES or current_user():
         return None
     if request.path.startswith("/api/"):
-        return jsonify({"error": "Нужно войти"}), 401
+        return jsonify({"error": "Сначала войдите в аккаунт"}), 401
+    flash("Войдите в аккаунт, чтобы открыть эту страницу")
     return redirect(url_for("index"))
 
 
-def error_page(heading, message, code):
+def error_page(heading, message, code, retry=False):
     if request.path.startswith("/api/"):
-        return jsonify({"error": heading}), code
-    return render_template("error.html", heading=heading, message=message), code
+        return jsonify({"error": heading + ". " + message}), code
+    return render_template("error.html", heading=heading, message=message, retry=retry), code
 
 
 @app.errorhandler(psycopg2.OperationalError)
 def database_error(error):
     return error_page(
-        "Сайт временно недоступен",
-        "Не получилось загрузить данные. Обновите страницу через пару минут.",
+        "Ошибка на стороне сайта",
+        "Сайт сейчас не может получить данные. Это не ваша ошибка: подождите минуту и обновите страницу",
         500,
+        retry=True,
     )
 
 
@@ -53,7 +55,7 @@ def database_error(error):
 def not_found(error):
     return error_page(
         "Страница не найдена",
-        "Возможно, ссылка устарела или в адресе опечатка.",
+        "Проверьте адрес или вернитесь на главную",
         error.code,
     )
 
@@ -61,9 +63,10 @@ def not_found(error):
 @app.errorhandler(500)
 def server_error(error):
     return error_page(
-        "Что-то пошло не так",
-        "Попробуйте ещё раз чуть позже.",
+        "Ошибка на стороне сайта",
+        "Что-то сломалось у нас, а не у вас. Подождите немного и обновите страницу",
         500,
+        retry=True,
     )
 
 
@@ -78,7 +81,7 @@ def index():
 def register_page():
     password = request.form.get("password", "")
     if password != request.form.get("password2", ""):
-        flash("Пароли не совпадают")
+        flash("Пароли не совпадают, введите их ещё раз")
         return redirect(url_for("index"))
     error = register(request.form.get("login", ""), password, request.form.get("name", ""))
     flash(error or "Аккаунт создан, теперь войдите")
@@ -89,7 +92,7 @@ def register_page():
 def login_page():
     user = login_user(request.form.get("login", ""), request.form.get("password", ""))
     if not user:
-        flash("Неверный логин или пароль")
+        flash("Неверный логин или пароль. Проверьте раскладку клавиатуры и Caps Lock")
         return redirect(url_for("index"))
     session["user"] = user
     return redirect(url_for("cabinet"))

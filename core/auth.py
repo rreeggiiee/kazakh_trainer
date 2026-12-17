@@ -22,13 +22,13 @@ def check_password(password, saved):
 
 def check_data(login, password, name):
     if not re.fullmatch(r"[a-z0-9_]{3,30}", login):
-        return "Логин: от 3 до 30 символов, латинские буквы, цифры или знак _"
+        return "Логин должен быть от 3 до 30 символов: латинские буквы, цифры или знак _"
     if len(password) < 6:
         return "Пароль должен быть не короче 6 символов"
     if not name.strip():
-        return "Имя не может быть пустым"
+        return "Введите имя"
     if len(name.strip()) > 100:
-        return "Имя не длиннее 100 символов"
+        return "Имя должно быть не длиннее 100 символов"
     return None
 
 
@@ -43,7 +43,7 @@ def register(login, password, name):
             (login, hash_password(password), name.strip()),
         )
     except psycopg2.errors.UniqueViolation:
-        return "Такой логин уже занят"
+        return "Этот логин уже занят, выберите другой"
     return None
 
 

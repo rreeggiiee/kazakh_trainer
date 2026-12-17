@@ -5,6 +5,9 @@
   <div class="error-icon">{{ icon("alert") }}</div>
   <h1 class="title">{{ heading }}</h1>
   <p>{{ message }}</p>
-  <a class="button secondary" href="{{ url_for('index') }}">На главную</a>
+  <div class="actions">
+    {% if retry %}<a class="button primary" href="{{ request.path }}">Обновить страницу</a>{% endif %}
+    <a class="button secondary" href="{{ url_for('index') }}">На главную</a>
+  </div>
 </div>
 {% endblock %}

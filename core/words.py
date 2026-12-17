@@ -56,13 +56,13 @@ def get_word(word_id):
 
 def check_word(word_kz, word_ru, category_id):
     if not word_kz or not word_ru:
-        return "Поля word_kz и word_ru обязательны"
+        return "Заполните слово и перевод (word_kz и word_ru)"
     if len(word_kz) > 100 or len(word_ru) > 200:
-        return "Слишком длинное слово или перевод"
+        return "Слово должно быть не длиннее 100 символов, перевод — не длиннее 200"
     if not isinstance(category_id, int):
-        return "category_id должен быть числом"
+        return "Номер темы (category_id) должен быть числом"
     if not run_sql("SELECT id FROM categories WHERE id = %s", (category_id,), "one"):
-        return "Нет такой темы"
+        return "Темы с таким номером нет"
     return None
 
 
