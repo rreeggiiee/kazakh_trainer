@@ -29,6 +29,8 @@
      загрузить database/kazakh_trainer_full.sql и нажать F5.
   2. pip install -r requirements.txt
   3. Скопировать .env.example в .env и вписать пароль PostgreSQL и SECRET_KEY.
+     Случайный SECRET_KEY можно получить командой:
+     python -c "import secrets; print(secrets.token_hex(32))"
   4. python app.py — открыть http://127.0.0.1:5000
 
 Другие команды (из корневой папки)
