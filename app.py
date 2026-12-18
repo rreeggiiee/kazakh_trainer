@@ -7,17 +7,14 @@ from core.training import (
     check_answer, check_ending, count_correct, due_words, endings_words,
     get_stats, plural, read_answers, save_test_result, test_history, test_words,
 )
-from core.words import (
-    add_word, all_words, check_word, delete_word, get_topics, get_word,
-    search_words, topic_words, update_word,
-)
+from core.words import all_words, get_topics, get_word, search_words, topic_words
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 app.json.ensure_ascii = False
 
 
-OPEN_PAGES = {"index", "register_page", "login_page", "static", "api_login", "api_words", "api_word"}
+OPEN_PAGES = {"index", "register_page", "login_page", "static", "api_words", "api_word"}
 
 
 def current_user():
@@ -28,8 +25,6 @@ def current_user():
 def check_login():
     if request.endpoint is None or request.endpoint in OPEN_PAGES or current_user():
         return None
-    if request.path.startswith("/api/"):
-        return jsonify({"error": "Сначала войдите в аккаунт"}), 401
     flash("Войдите в аккаунт, чтобы открыть эту страницу")
     return redirect(url_for("index"))
 
@@ -51,13 +46,13 @@ def database_error(error):
 
 
 @app.errorhandler(404)
-@app.errorhandler(405)
 def not_found(error):
-    return error_page(
-        "Страница не найдена",
-        "Проверьте адрес или вернитесь на главную",
-        error.code,
-    )
+    return error_page("Страница не найдена", "Проверьте адрес или вернитесь на главную", 404)
+
+
+@app.errorhandler(405)
+def not_allowed(error):
+    return error_page("Это действие недоступно", "Вернитесь на главную и попробуйте снова", 405)
 
 
 @app.errorhandler(500)
@@ -196,29 +191,6 @@ def endings_check():
     )
 
 
-def read_word_json():
-    data = request.get_json(silent=True) or {}
-    word_kz = str(data.get("word_kz", "")).strip()
-    word_ru = str(data.get("word_ru", "")).strip()
-    return word_kz, word_ru, data.get("category_id")
-
-
-@app.post("/api/login")
-def api_login():
-    data = request.get_json(silent=True) or {}
-    user = login_user(str(data.get("login", "")), str(data.get("password", "")))
-    if not user:
-        return jsonify({"error": "Неверный логин или пароль"}), 401
-    session["user"] = user
-    return jsonify(user)
-
-
-@app.post("/api/logout")
-def api_logout():
-    session.pop("user", None)
-    return jsonify({"ok": True})
-
-
 @app.get("/api/words")
 def api_words():
     return jsonify(all_words())
@@ -230,41 +202,6 @@ def api_word(word_id):
     if word is None:
         return jsonify({"error": "Слово не найдено"}), 404
     return jsonify(word)
-
-
-@app.post("/api/words")
-def api_add_word():
-    word_kz, word_ru, category_id = read_word_json()
-    error = check_word(word_kz, word_ru, category_id)
-    if error:
-        return jsonify({"error": error}), 400
-    try:
-        word_id = add_word(word_kz, word_ru, category_id)
-    except psycopg2.errors.UniqueViolation:
-        return jsonify({"error": "Такое слово уже есть"}), 409
-    return jsonify(get_word(word_id)), 201
-
-
-@app.put("/api/words/<int:word_id>")
-def api_update_word(word_id):
-    word_kz, word_ru, category_id = read_word_json()
-    error = check_word(word_kz, word_ru, category_id)
-    if error:
-        return jsonify({"error": error}), 400
-    try:
-        updated = update_word(word_id, word_kz, word_ru, category_id)
-    except psycopg2.errors.UniqueViolation:
-        return jsonify({"error": "Такое слово уже есть"}), 409
-    if not updated:
-        return jsonify({"error": "Слово не найдено"}), 404
-    return jsonify(get_word(word_id))
-
-
-@app.delete("/api/words/<int:word_id>")
-def api_delete_word(word_id):
-    if not delete_word(word_id):
-        return jsonify({"error": "Слово не найдено"}), 404
-    return jsonify({"deleted": word_id})
 
 
 if __name__ == "__main__":

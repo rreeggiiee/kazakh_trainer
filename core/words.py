@@ -52,38 +52,3 @@ def get_word(word_id):
         "one",
     )
     return to_dict(row) if row else None
-
-
-def check_word(word_kz, word_ru, category_id):
-    if not word_kz or not word_ru:
-        return "Заполните слово и перевод (word_kz и word_ru)"
-    if len(word_kz) > 100 or len(word_ru) > 200:
-        return "Слово должно быть не длиннее 100 символов, перевод — не длиннее 200"
-    if not isinstance(category_id, int):
-        return "Номер темы (category_id) должен быть числом"
-    if not run_sql("SELECT id FROM categories WHERE id = %s", (category_id,), "one"):
-        return "Темы с таким номером нет"
-    return None
-
-
-def add_word(word_kz, word_ru, category_id):
-    row = run_sql(
-        "INSERT INTO words (word_kz, word_ru, category_id) VALUES (%s, %s, %s) RETURNING id",
-        (word_kz, word_ru, category_id),
-        "one",
-    )
-    return row[0]
-
-
-def update_word(word_id, word_kz, word_ru, category_id):
-    row = run_sql(
-        "UPDATE words SET word_kz = %s, word_ru = %s, category_id = %s WHERE id = %s RETURNING id",
-        (word_kz, word_ru, category_id, word_id),
-        "one",
-    )
-    return row is not None
-
-
-def delete_word(word_id):
-    row = run_sql("DELETE FROM words WHERE id = %s RETURNING id", (word_id,), "one")
-    return row is not None
